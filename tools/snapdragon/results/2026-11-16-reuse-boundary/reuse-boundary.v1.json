@@ -1,0 +1,452 @@
+{
+  "counts_meaning": {
+    "executorch": "engine estimate",
+    "llama.cpp": "runtime positions"
+  },
+  "runs": [
+    {
+      "cases": [
+        {
+          "case": "end",
+          "exercised": 4,
+          "hottest": 43.1,
+          "kept": [
+            981
+          ],
+          "n": 4,
+          "prefill": 103.5,
+          "ratio": 30.75,
+          "read": [
+            28
+          ],
+          "record": [
+            "extends"
+          ],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 3174.5,
+          "reset_read": [
+            965
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 0,
+          "turn_one": [
+            "END_OF_TURN"
+          ],
+          "turn_one_tokens": [
+            79
+          ]
+        },
+        {
+          "case": "budget",
+          "exercised": 4,
+          "hottest": 43.5,
+          "kept": [
+            0
+          ],
+          "n": 4,
+          "prefill": 3076.0,
+          "ratio": 1.0415340025881938,
+          "read": [
+            938
+          ],
+          "record": [
+            "breaks"
+          ],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 3052.5,
+          "reset_read": [
+            938
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 4,
+          "turn_one": [
+            "MAX_TOKENS"
+          ],
+          "turn_one_tokens": [
+            8
+          ]
+        },
+        {
+          "case": "cancel",
+          "exercised": 4,
+          "hottest": 43.6,
+          "kept": [
+            0
+          ],
+          "n": 4,
+          "prefill": 2884.0,
+          "ratio": 1.037264330597287,
+          "read": [
+            934
+          ],
+          "record": [
+            "breaks"
+          ],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 2921.0,
+          "reset_read": [
+            934
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 4,
+          "turn_one": [
+            "CANCELLED"
+          ],
+          "turn_one_tokens": [
+            5
+          ]
+        },
+        {
+          "case": "edit",
+          "exercised": 4,
+          "hottest": 44.5,
+          "kept": [
+            0
+          ],
+          "n": 4,
+          "prefill": 3751.5,
+          "ratio": 0.7955776159581092,
+          "read": [
+            969
+          ],
+          "record": [
+            "breaks"
+          ],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 2888.5,
+          "reset_read": [
+            969
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 4,
+          "turn_one": [
+            "END_OF_TURN"
+          ],
+          "turn_one_tokens": [
+            79
+          ]
+        }
+      ],
+      "counts": "engine estimate",
+      "model": [
+        "LFM2.5-1.2B-Instruct-8da4w-gptq-4k.pte"
+      ],
+      "pairs_left_out": 0,
+      "runtime": [
+        "executorch"
+      ],
+      "source": "pa3q/et-lfm25.boundary.jsonl"
+    },
+    {
+      "cases": [
+        {
+          "case": "end",
+          "exercised": 4,
+          "hottest": 43.5,
+          "kept": [
+            990
+          ],
+          "n": 4,
+          "prefill": 155.0,
+          "ratio": 21.826764199655766,
+          "read": [
+            28
+          ],
+          "record": [],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 3310.5,
+          "reset_read": [
+            1018
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 4,
+          "turn_one": [
+            "END_OF_TURN"
+          ],
+          "turn_one_tokens": [
+            85
+          ]
+        },
+        {
+          "case": "budget",
+          "exercised": 4,
+          "hottest": 43.6,
+          "kept": [
+            913
+          ],
+          "n": 4,
+          "prefill": 151.0,
+          "ratio": 20.53705330475421,
+          "read": [
+            28
+          ],
+          "record": [],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 2964.5,
+          "reset_read": [
+            941
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 0,
+          "turn_one": [
+            "MAX_TOKENS"
+          ],
+          "turn_one_tokens": [
+            8
+          ]
+        },
+        {
+          "case": "cancel",
+          "exercised": 4,
+          "hottest": 44.7,
+          "kept": [
+            0
+          ],
+          "n": 4,
+          "prefill": 2947.0,
+          "ratio": 1.0551138197884096,
+          "read": [
+            937
+          ],
+          "record": [],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 3095.5,
+          "reset_read": [
+            937
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 4,
+          "turn_one": [
+            "CANCELLED"
+          ],
+          "turn_one_tokens": [
+            4
+          ]
+        },
+        {
+          "case": "edit",
+          "exercised": 4,
+          "hottest": 44.2,
+          "kept": [
+            0
+          ],
+          "n": 4,
+          "prefill": 3103.0,
+          "ratio": 1.0309733589367882,
+          "read": [
+            1018
+          ],
+          "record": [],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 3206.5,
+          "reset_read": [
+            1018
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 4,
+          "turn_one": [
+            "END_OF_TURN"
+          ],
+          "turn_one_tokens": [
+            85
+          ]
+        }
+      ],
+      "counts": "runtime positions",
+      "model": [
+        "LFM2.5-1.2B-Instruct-QAD-Q4_0.gguf"
+      ],
+      "pairs_left_out": 0,
+      "runtime": [
+        "llama.cpp"
+      ],
+      "source": "pa3q/lc-LFM2.5-1.2B-Instruct-QAD-Q4_0.boundary.jsonl"
+    },
+    {
+      "cases": [
+        {
+          "case": "end",
+          "exercised": 4,
+          "hottest": 44.3,
+          "kept": [
+            942
+          ],
+          "n": 4,
+          "prefill": 189.5,
+          "ratio": 21.013937621832362,
+          "read": [
+            28
+          ],
+          "record": [],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 3982.5,
+          "reset_read": [
+            970
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 4,
+          "turn_one": [
+            "END_OF_TURN"
+          ],
+          "turn_one_tokens": [
+            12
+          ]
+        },
+        {
+          "case": "budget",
+          "exercised": 4,
+          "hottest": 44.8,
+          "kept": [
+            938
+          ],
+          "n": 4,
+          "prefill": 169.5,
+          "ratio": 23.015,
+          "read": [
+            28
+          ],
+          "record": [],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 3967.5,
+          "reset_read": [
+            966
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 0,
+          "turn_one": [
+            "MAX_TOKENS"
+          ],
+          "turn_one_tokens": [
+            8
+          ]
+        },
+        {
+          "case": "cancel",
+          "exercised": 4,
+          "hottest": 44.8,
+          "kept": [
+            933
+          ],
+          "n": 4,
+          "prefill": 210.0,
+          "ratio": 20.023247663551402,
+          "read": [
+            29
+          ],
+          "record": [],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 4316.0,
+          "reset_read": [
+            962
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 4,
+          "turn_one": [
+            "CANCELLED"
+          ],
+          "turn_one_tokens": [
+            4
+          ]
+        },
+        {
+          "case": "edit",
+          "exercised": 4,
+          "hottest": 44.8,
+          "kept": [
+            467
+          ],
+          "n": 4,
+          "prefill": 2200.5,
+          "ratio": 1.8602813043275332,
+          "read": [
+            503
+          ],
+          "record": [],
+          "reset_kept": [
+            0
+          ],
+          "reset_prefill": 4093.5,
+          "reset_read": [
+            970
+          ],
+          "rewritten": [
+            true,
+            true
+          ],
+          "same_reply": 4,
+          "turn_one": [
+            "END_OF_TURN"
+          ],
+          "turn_one_tokens": [
+            12
+          ]
+        }
+      ],
+      "counts": "runtime positions",
+      "model": [
+        "Llama-3.2-1B-Instruct-Q4_0.gguf"
+      ],
+      "pairs_left_out": 0,
+      "runtime": [
+        "llama.cpp"
+      ],
+      "source": "pa3q/lc-Llama-3.2-1B-Instruct-Q4_0.boundary.jsonl"
+    }
+  ],
+  "schema": "reuse-boundary.v1"
+}
