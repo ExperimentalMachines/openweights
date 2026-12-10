@@ -93,3 +93,43 @@ Files: `pa3q/<run>.boundary.jsonl` (rows), `pa3q/<run>.log` (the test's and the 
 lines only), `boundary.py` (the summary), `ftl.sh` (the Test Lab runner, as in
 `2026-11-16-coldwarm-matrix/` with the boundary rows and the `ReuseBoundary` tag added, and an
 exit status that follows the test's).
+
+## Run it yourself
+
+An arm64 phone on Android 12 or later with USB debugging authorized, and a clone set up as in
+`CONTRIBUTING.md` (JDK 21, SDK platform 37, NDK 29.0.14206865, CMake 4.1.2, the submodules).
+The commands are for a POSIX shell; on Windows, clone inside WSL's own filesystem, because some
+tracked file names contain a colon. The test APK instruments itself, so nothing else is
+installed. A llama.cpp run needs one GGUF file. An ExecuTorch run needs a `.pte` and the
+tokenizer it was exported with, named `<stem>.pte` and `<stem>.tokenizer.json` side by side:
+the engine finds the tokenizer by that name, and `-e tokenizer` only checks that the file exists
+(the wrong tokenizer gives fluent nonsense, not an error). Wake and unlock the phone and keep
+the screen on: a sleeping phone throttles the timings.
+
+```sh
+./gradlew :core:engine:assembleDebugAndroidTest
+adb install -r -t core/engine/build/outputs/apk/androidTest/debug/engine-debug-androidTest.apk
+adb shell mkdir -p /data/local/tmp/openweights
+
+P=io.github.alpharomercoma.openweights.core.engine
+R=$P.test/androidx.test.runner.AndroidJUnitRunner
+D=/data/local/tmp/openweights
+
+# llama.cpp
+adb push <model>.gguf $D/
+adb shell am instrument -w -r -e class $P.eval.WarmPrefixEval#reuseBoundaries -e gguf $D/<model>.gguf $R
+
+# Or ExecuTorch, greedy
+adb push <stem>.pte <stem>.tokenizer.json $D/
+adb shell am instrument -w -r -e class $P.ExecuTorchOnDeviceTest#reuseBoundaries \
+  -e temperature 0 -e pte $D/<stem>.pte -e tokenizer $D/<stem>.tokenizer.json $R
+
+mkdir -p results
+adb pull /sdcard/Android/data/$P.test/files/eval-results results/
+python3 tools/snapdragon/results/2026-11-16-reuse-boundary/boundary.py results/eval-results/*.boundary.jsonl
+```
+
+Each run writes `eval-results/<stem>.boundary.jsonl`; `boundary.py` prints, per case, how turn one
+ended, what the case arm read and kept against the reset arm, and whether the replies matched.
+Compare the four rows with the tables above. A row that differs is a finding about your runtime
+or your model, worth reporting.
