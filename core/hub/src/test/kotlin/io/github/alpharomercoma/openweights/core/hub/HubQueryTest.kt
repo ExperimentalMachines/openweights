@@ -38,6 +38,16 @@ class HubQueryTest {
     }
 
     @Test
+    fun `the shortlist stays for ExecuTorch and goes for GGUF alone`() {
+        val shortlist = HubQuery()
+        assertThat(shortlist.forRuntimes(setOf(HubRuntime.EXECUTORCH)).recommendedOnly).isTrue()
+        assertThat(shortlist.forRuntimes(HubRuntime.entries.toSet()).recommendedOnly).isTrue()
+        assertThat(shortlist.forRuntimes(setOf(HubRuntime.LLAMA_CPP)).recommendedOnly).isFalse()
+        val search = HubQuery(recommendedOnly = false)
+        assertThat(search.forRuntimes(setOf(HubRuntime.EXECUTORCH)).recommendedOnly).isFalse()
+    }
+
+    @Test
     fun `an unconstrained query asks for no size band`() {
         assertThat(HubQuery().parameterBand).isNull()
     }

@@ -752,7 +752,7 @@ class HuggingFaceClient @Inject constructor(
  * CPU, in the builds that keep the KV cache in 8 bits (2026-12-29). Their refusal-removed heretic
  * counterparts, in the same builds, are discoverable under the experimental heading. The 1.2B's
  * 8-bit build was timed in this app on the POCO against its 32-bit twin, with the window nearly
- * full: replies 1.17 times as fast at 2k and 3.44 times at 32k, where it holds 1,220 MiB against
+ * full: replies 1.2 times as fast at 2k and 3.4 times at 32k, where it holds 1,220 MiB against
  * 1,780. The 2.6B's was scored on a computer and not yet timed on a phone. Numbers and limits:
  * `docs/research/recommended-runtime.md`.
  * The remainder of this comment is the evidence history for earlier shortlist decisions; it
@@ -1049,6 +1049,15 @@ data class HubQuery(
      * shortlist is what the screen shows before anybody has asked for anything.
      */
     val browsesShortlist: Boolean get() = recommendedOnly && text.isBlank()
+
+    /**
+     * This query for [runtimes], leaving the shortlist when it could no longer be shown: every
+     * model on it is an ExecuTorch build, so asking for GGUF alone asks for something else.
+     */
+    fun forRuntimes(runtimes: Set<HubRuntime>): HubQuery = copy(
+        runtimes = runtimes,
+        recommendedOnly = recommendedOnly && HubRuntime.EXECUTORCH in runtimes,
+    )
 
     /** How many filters are on, for the badge on the filter button. */
     val activeCount: Int = listOf(
