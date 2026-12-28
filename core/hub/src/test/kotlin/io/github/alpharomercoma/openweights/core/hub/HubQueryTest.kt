@@ -42,6 +42,7 @@ class HubQueryTest {
         val shortlist = HubQuery()
         assertThat(shortlist.forRuntimes(setOf(HubRuntime.EXECUTORCH)).recommendedOnly).isTrue()
         assertThat(shortlist.forRuntimes(HubRuntime.entries.toSet()).recommendedOnly).isTrue()
+        assertThat(shortlist.forRuntimes(emptySet()).recommendedOnly).isTrue()
         assertThat(shortlist.forRuntimes(setOf(HubRuntime.LLAMA_CPP)).recommendedOnly).isFalse()
         val search = HubQuery(recommendedOnly = false)
         assertThat(search.forRuntimes(setOf(HubRuntime.EXECUTORCH)).recommendedOnly).isFalse()
