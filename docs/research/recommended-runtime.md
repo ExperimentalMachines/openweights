@@ -9,6 +9,25 @@
 > holds (15/6 becomes 14/6, held out 5/1 becomes 6/1). The tables are left as written; the
 > regrade and its method are in [typesafe-experiments.md](typesafe-experiments.md).
 
+> **2026-12-29: the shortlist moved to the builds with an 8-bit KV cache**, on the maintainer's
+> decision. The weights, the runtime and the windows are the same; only the cache's width
+> changed. Timed in this app on the POCO X8 Pro Max, LFM2.5 1.2B Instruct, 32-bit against 8-bit
+> ([the whole study](https://experimentalmachines.org/experiments/kv-cache-apps/)):
+>
+> | Window | Reply speed with the window nearly full, tok/s | Resident memory, MiB |
+> |---|---|---|
+> | 2k | 29.9 to 34.8 | 1,056 to 1,020 |
+> | 4k | 22.2 to 28.8 | 1,106 to 1,035 |
+> | 8k | 15.1 to 22.1 | 1,204 to 1,064 |
+> | 16k | 7.1 to 13.1 | 1,398 to 1,116 |
+> | 32k | 3.3 to 11.2 | 1,780 to 1,220 |
+>
+> On held-out text the 2k files of all four listed models stayed within the study's limits
+> against their 32-bit twins. What is not known: LFM2.5 2.6B and the two heretic models have not
+> been timed on a phone with this cache, and the figures below were all taken on 32-bit builds.
+> The 8-bit repositories hold CPU files only, so a phone whose NPU the app can use finds its NPU
+> build in the 32-bit repository, by search.
+
 2026-09-10. The recommended shortlist led with our own ExecuTorch exports of LFM2.5 1.2B and
 2.6B from 2026-09-07, on the sentence "the same weights at the same quality and up to twice
 the speed". On 2026-09-10 the maintainer asked for the whole benchmark matrix to be read,

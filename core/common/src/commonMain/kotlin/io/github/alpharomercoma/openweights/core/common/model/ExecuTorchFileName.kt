@@ -127,6 +127,19 @@ object ExecuTorchFileName {
         return fixed + ModelFormat.PTE.suffix to named + ModelFormat.PTE.suffix
     }
 
+    /**
+     * [installedName], without its extension, as a screen should show it.
+     *
+     * Our exports name the model in the repository and again in the file, so the installed name
+     * says it twice: `LFM2.5-2.6B-q8kv-ExecuTorch-LFM2.5-2.6B-q8kv-8da4w-gptq-4k`. The second
+     * half is the whole of it. For display only: the installed name is the key settings and
+     * conversations are stored under.
+     */
+    fun displayNameFor(installedName: String): String =
+        SAID_TWICE.matchEntire(installedName)?.groupValues?.get(2) ?: installedName
+
+    private val SAID_TWICE = Regex("(.+)-ExecuTorch-(\\1-.+)")
+
     /** Where the tokenizer for [modelFileName] lives: beside it, under the same stem. */
     fun tokenizerNameFor(modelFileName: String): String =
         modelFileName.substringBeforeLast('.') + TOKENIZER_SUFFIX

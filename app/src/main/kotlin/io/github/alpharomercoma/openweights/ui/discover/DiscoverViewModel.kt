@@ -37,7 +37,6 @@ import io.github.alpharomercoma.openweights.core.engine.EngineArchitectures
 import io.github.alpharomercoma.openweights.core.engine.ExecuTorchSupport
 import io.github.alpharomercoma.openweights.core.engine.NpuInstall
 import io.github.alpharomercoma.openweights.core.engine.NpuMemory
-import io.github.alpharomercoma.openweights.core.hub.GRADED
 import io.github.alpharomercoma.openweights.core.hub.HubFile
 import io.github.alpharomercoma.openweights.core.hub.HubModel
 import io.github.alpharomercoma.openweights.core.hub.HubModelDetail
@@ -49,6 +48,7 @@ import io.github.alpharomercoma.openweights.core.hub.HuggingFaceClient
 import io.github.alpharomercoma.openweights.core.hub.NpuBundle
 import io.github.alpharomercoma.openweights.core.hub.ParameterRange
 import io.github.alpharomercoma.openweights.core.hub.Publishers
+import io.github.alpharomercoma.openweights.core.hub.RECOMMENDED_FILES
 import io.github.alpharomercoma.openweights.core.hub.RangeByteSource
 import io.github.alpharomercoma.openweights.core.hub.gguf.GgufHeaderParser
 import io.github.alpharomercoma.openweights.model.ModelStore
@@ -77,8 +77,8 @@ data class InspectedFile(
      * it installs the CPU build, its tokenizer and the NPU half together.
      */
     val npu: NpuBundle? = null,
-    /** True for the file the repository's recommendation was measured on; see [GRADED]. */
-    val graded: Boolean = false,
+    /** True for the file to start with in a recommended repository; see [RECOMMENDED_FILES]. */
+    val recommended: Boolean = false,
     val metadata: GgufMetadata? = null,
     val fit: FitReport? = null,
     val isInspecting: Boolean = false,
@@ -492,10 +492,10 @@ class DiscoverViewModel @Inject constructor(
                         .takeIf { it.isNotEmpty() && compiled.isEmpty() && npuOffers.isEmpty() }
                         ?.let { withheldReason(repoId, detail) }
 
-                    // The measured file leads the GGUF list, whatever its size, so the
-                    // recommendation points at one download (see GRADED).
-                    val graded = GRADED[repoId]
-                    val ggufs = detail.files.sortedByDescending { it.path == graded }
+                    // The recommended file leads its list, whatever its size, so the
+                    // recommendation points at one download (see RECOMMENDED_FILES).
+                    val pick = RECOMMENDED_FILES[repoId]
+                    val ggufs = detail.files.sortedByDescending { it.path == pick }
                     _uiState.update { state ->
                         state.copy(
                             detail = detail,
@@ -505,11 +505,12 @@ class DiscoverViewModel @Inject constructor(
                             // and the whole reason to open a repository that has one is
                             // usually that it has one.
                             files = npuOffers.map { npuCard(repoId, it) } +
-                                compiled.map { compiledCard(repoId, it, downloaded) } +
+                                compiled.sortedByDescending { it.path == pick }
+                                    .map { compiledCard(repoId, it, downloaded) } +
                                 ggufs.map { file ->
                                     InspectedFile(
                                         file = file,
-                                        graded = file.path == graded,
+                                        recommended = file.path == pick,
                                         isDownloaded =
                                         file.path.substringAfterLast('/') in downloaded,
                                     )
@@ -609,6 +610,7 @@ class DiscoverViewModel @Inject constructor(
     private fun compiledCard(repoId: String, file: HubFile, downloaded: Set<String>) =
         InspectedFile(
             file = file,
+            recommended = file.path == RECOMMENDED_FILES[repoId],
             isDownloaded = ExecuTorchFileName.installedNamesFor(repoId, file.path).any {
                 it in
                     downloaded

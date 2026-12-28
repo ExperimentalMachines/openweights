@@ -82,6 +82,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.alpharomercoma.openweights.R
+import io.github.alpharomercoma.openweights.core.common.model.ExecuTorchFileName
 import io.github.alpharomercoma.openweights.core.data.DayGroup
 import io.github.alpharomercoma.openweights.core.data.db.ConversationMatch
 import io.github.alpharomercoma.openweights.core.data.groupByDay
@@ -668,7 +669,7 @@ internal fun ConversationRow(
                     // half-written message, only to know one is waiting here.
                     stringResource(R.string.draft).takeIf { conversation.hasDraft },
                     conversation.updatedAt.asRelativeTime(nowMillis),
-                    conversation.modelName,
+                    conversation.modelName?.let(ExecuTorchFileName::displayNameFor),
                 ).joinToString(" · "),
                 maxLines = 1,
             )

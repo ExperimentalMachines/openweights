@@ -66,6 +66,13 @@ data class HubModel(
 ) {
     /** True when this repository ships weights compiled ahead of time for ExecuTorch. */
     val isCompiled: Boolean get() = HubRuntime.EXECUTORCH in runtimes
+
+    /**
+     * True when a compiled repository's files keep the KV cache in 8 bits rather than 32. Read
+     * from the tag our exports publish, because the width is fixed inside the file and nothing
+     * can read it there before the download.
+     */
+    val hasEightBitCache: Boolean get() = isCompiled && EIGHT_BIT_CACHE_TAG in tags
     val owner: String get() = id.substringBefore('/', missingDelimiterValue = "")
     val name: String get() = id.substringAfter('/')
 
@@ -91,6 +98,8 @@ data class HubModel(
         get() = PARAMETER_PATTERN.find(name)?.value?.uppercase()
 
     private companion object {
+        const val EIGHT_BIT_CACHE_TAG = "int8-kv-cache"
+
         /**
          * A number followed by B or M, on a boundary, as in `LFM2.5-2.6B-GGUF`.
          *
@@ -739,8 +748,13 @@ class HuggingFaceClient @Inject constructor(
 /**
  * The models this app recommends, and why they are not the benchmark winners.
  *
- * Current selection: the Experimental Machines LFM2.5 1.2B and 2.6B ExecuTorch exports.
- * Their refusal-removed heretic counterparts are discoverable under the experimental heading.
+ * Current selection: the Experimental Machines LFM2.5 1.2B and 2.6B ExecuTorch exports for the
+ * CPU, in the builds that keep the KV cache in 8 bits (2026-12-29). Their refusal-removed heretic
+ * counterparts, in the same builds, are discoverable under the experimental heading. The 1.2B's
+ * 8-bit build was timed in this app on the POCO against its 32-bit twin, with the window nearly
+ * full: replies 1.17 times as fast at 2k and 3.44 times at 32k, where it holds 1,220 MiB against
+ * 1,780. The 2.6B's was scored on a computer and not yet timed on a phone. Numbers and limits:
+ * `docs/research/recommended-runtime.md`.
  * The remainder of this comment is the evidence history for earlier shortlist decisions; it
  * does not override the current repository IDs below.
  *
@@ -876,23 +890,23 @@ class HuggingFaceClient @Inject constructor(
  * missing repeat penalty. A fast model that does not finish is not a recommendation.
  */
 val RECOMMENDED = listOf(
-    "experimentalmachines/LFM2.5-1.2B-Instruct-ExecuTorch",
-    "experimentalmachines/LFM2.5-2.6B-ExecuTorch",
+    "experimentalmachines/LFM2.5-1.2B-Instruct-q8kv-ExecuTorch",
+    "experimentalmachines/LFM2.5-2.6B-q8kv-ExecuTorch",
 )
 
 /**
- * The one file in each recommended repository that the recommendation's numbers were
- * measured on.
+ * The one file in each recommended repository to start with.
  *
- * A row is a repository, and the published ExecuTorch repositories list fixed-window PTE
- * programs sorted by the app's normal file ordering.
- * The map points at the 4k files used for the device comparison. Other context windows stay
- * available, but are not labelled as the measured download.
+ * A row is a repository, and a compiled repository lists one file per context window, alike but
+ * for the last characters of their names. The 4k file is the pick: 2k is smaller than this app's
+ * tool prefix, and a longer window costs memory from the moment the model loads. The other
+ * windows stay available below it.
  */
-val GRADED: Map<String, String> = mapOf(
-    "experimentalmachines/LFM2.5-1.2B-Instruct-ExecuTorch" to
-        "xnnpack/LFM2.5-1.2B-Instruct-8da4w-gptq-4k.pte",
-    "experimentalmachines/LFM2.5-2.6B-ExecuTorch" to "xnnpack/LFM2.5-2.6B-8da4w-gptq-4k.pte",
+val RECOMMENDED_FILES: Map<String, String> = mapOf(
+    "experimentalmachines/LFM2.5-1.2B-Instruct-q8kv-ExecuTorch" to
+        "xnnpack/LFM2.5-1.2B-Instruct-q8kv-8da4w-gptq-4k.pte",
+    "experimentalmachines/LFM2.5-2.6B-q8kv-ExecuTorch" to
+        "xnnpack/LFM2.5-2.6B-q8kv-8da4w-gptq-4k.pte",
 )
 
 /**
@@ -907,8 +921,8 @@ val GRADED: Map<String, String> = mapOf(
  * recommendation, under their own heading, marked [HubModel.modified].
  */
 val EXPERIMENTAL = listOf(
-    "experimentalmachines/LFM2.5-1.2B-Instruct-heretic-ExecuTorch",
-    "experimentalmachines/LFM2.5-2.6B-heretic-ExecuTorch",
+    "experimentalmachines/LFM2.5-1.2B-Instruct-heretic-q8kv-ExecuTorch",
+    "experimentalmachines/LFM2.5-2.6B-heretic-q8kv-ExecuTorch",
 )
 
 /**

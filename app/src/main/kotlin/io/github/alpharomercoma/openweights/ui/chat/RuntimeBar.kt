@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.alpharomercoma.openweights.R
+import io.github.alpharomercoma.openweights.core.common.model.ExecuTorchFileName
 import io.github.alpharomercoma.openweights.core.designsystem.component.Metric
 import io.github.alpharomercoma.openweights.core.designsystem.theme.OpenWeightsTheme
 import io.github.alpharomercoma.openweights.core.designsystem.theme.Radius
@@ -102,7 +103,7 @@ fun RuntimeBar(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                text = state.modelName ?: "Choose a model",
+                text = state.modelName?.let(ExecuTorchFileName::displayNameFor) ?: "Choose a model",
                 style = MaterialTheme.typography.titleMedium,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -160,7 +161,7 @@ fun RuntimeBar(
  * unexplained fragments, which is worse than not reading it at all.
  */
 private fun ChatUiState.spoken(): String {
-    val what = modelName ?: "No model loaded"
+    val what = modelName?.let(ExecuTorchFileName::displayNameFor) ?: "No model loaded"
     val doing = if (runtimeState.isBusy) runtimeState.label else runtimeIdentity
     return listOf(what, doing).filter { it.isNotEmpty() }.joinToString(", ")
 }
