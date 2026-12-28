@@ -238,15 +238,7 @@ class DiscoverViewModel @Inject constructor(
         val current = _uiState.value.query.runtimes.ifEmpty { HubRuntime.entries.toSet() }
         val next = if (enabled) current + runtime else current - runtime
         if (next == current) return
-        onQueryChange(
-            _uiState.value.query.copy(
-                runtimes = next,
-                // The shortlist is a handful of GGUF repositories fetched by name, so it
-                // says nothing about compiled models and would hide every one of them.
-                recommendedOnly = _uiState.value.query.recommendedOnly &&
-                    next == setOf(HubRuntime.LLAMA_CPP),
-            ),
-        )
+        onQueryChange(_uiState.value.query.forRuntimes(next))
     }
 
     fun onPhoneSizedChange(enabled: Boolean) = onQueryChange(
