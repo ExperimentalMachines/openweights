@@ -280,6 +280,10 @@ class DiscoverViewModel @Inject constructor(
     fun onRecommendedOnlyChange(enabled: Boolean) = onQueryChange(
         _uiState.value.query.copy(
             recommendedOnly = enabled,
+            // The shortlist is all ExecuTorch builds, so GGUF alone cannot stay ticked with it.
+            runtimes = _uiState.value.query.runtimes
+                .takeUnless { enabled && it == setOf(HubRuntime.LLAMA_CPP) }
+                ?: HubRuntime.entries.toSet(),
             maxParametersBillions = _uiState.value.parameterCeilingBillions
                 .takeIf { !enabled && it > 0 },
         ),

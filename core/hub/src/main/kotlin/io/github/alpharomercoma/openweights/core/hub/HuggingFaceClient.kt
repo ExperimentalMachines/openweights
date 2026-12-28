@@ -1056,7 +1056,8 @@ data class HubQuery(
      */
     fun forRuntimes(runtimes: Set<HubRuntime>): HubQuery = copy(
         runtimes = runtimes,
-        recommendedOnly = recommendedOnly && HubRuntime.EXECUTORCH in runtimes,
+        recommendedOnly = recommendedOnly &&
+            (runtimes.isEmpty() || HubRuntime.EXECUTORCH in runtimes),
     )
 
     /** How many filters are on, for the badge on the filter button. */
