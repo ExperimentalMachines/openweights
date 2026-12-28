@@ -189,4 +189,18 @@ class ExecuTorchFileNameTest {
         // A directory that happens to say "chunk" does not make the file in it one.
         assertThat(ExecuTorchFileName.isPartOfSplit("chunk1of2/model.pte")).isFalse()
     }
+
+    @Test
+    fun `an installed name that says the model twice is shown once`() {
+        val installed = ExecuTorchFileName.modelNameFor(
+            "experimentalmachines/LFM2.5-2.6B-q8kv-ExecuTorch",
+            "xnnpack/LFM2.5-2.6B-q8kv-8da4w-gptq-4k.pte",
+        ).removeSuffix(".pte")
+
+        assertThat(ExecuTorchFileName.displayNameFor(installed))
+            .isEqualTo("LFM2.5-2.6B-q8kv-8da4w-gptq-4k")
+        // Anything else is shown as it is: the two halves must be the same model.
+        listOf("LFM2.5-2.6B-Q4_K_M", "Qwen3-1.7B-INT8-INT4-ExecuTorch-XNNPACK", "a-ExecuTorch-b-4k")
+            .forEach { assertThat(ExecuTorchFileName.displayNameFor(it)).isEqualTo(it) }
+    }
 }

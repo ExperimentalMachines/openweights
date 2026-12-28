@@ -96,7 +96,7 @@ model search and downloads, and the three network tools. The
 | Fit before download | Comfortable, tight, will not run, or no room to download, from the GGUF header read remotely and your phone's memory. Compiled files get a size-based estimate and show their exported window where the publisher states it. |
 | Downloads | Resumable over range requests, verified with a rolling SHA-256, run in a foreground service so leaving the app does not end them, with a "Ready to use" notification that opens the model. |
 | Vision projectors | A GGUF's `mmproj` projector is paired with the weights automatically. |
-| Recommended | The current ExecuTorch LFM2.5 1.2B and 2.6B exports from Experimental Machines. Below them, under an "Experimental / modified" heading, are the 1.2B and 2.6B heretic ExecuTorch exports. The regular rows are the app defaults; heretics remain an explicit experimental choice. |
+| Recommended | The LFM2.5 1.2B and 2.6B ExecuTorch exports from Experimental Machines, in the builds that keep the KV cache in 8 bits; the 4k file in each is marked as the one to start with. Below them, under an "Experimental / modified" heading, are the 1.2B and 2.6B heretic exports in the same builds. The regular rows are the app defaults; heretics remain an explicit experimental choice. |
 
 ### Two runtimes, one build
 
@@ -221,10 +221,10 @@ Exports we made and measured, published under the Experimental Machines organisa
 
 | Repository | What it is |
 |---|---|
-| [LFM2.5-1.2B-Instruct-ExecuTorch](https://huggingface.co/experimentalmachines/LFM2.5-1.2B-Instruct-ExecuTorch) | Recommended LFM2.5 1.2B ExecuTorch export, with 2k through 32k windows. |
-| [LFM2.5-2.6B-ExecuTorch](https://huggingface.co/experimentalmachines/LFM2.5-2.6B-ExecuTorch) | Recommended LFM2.5 2.6B ExecuTorch export, with 2k through 32k windows. |
-| [LFM2.5-1.2B-Instruct-heretic-ExecuTorch](https://huggingface.co/experimentalmachines/LFM2.5-1.2B-Instruct-heretic-ExecuTorch) | Experimental 1.2B heretic ExecuTorch export, with 2k through 32k windows. |
-| [LFM2.5-2.6B-heretic-ExecuTorch](https://huggingface.co/experimentalmachines/LFM2.5-2.6B-heretic-ExecuTorch) | Experimental 2.6B heretic ExecuTorch export, with 2k through 32k windows. |
+| [LFM2.5-1.2B-Instruct-q8kv-ExecuTorch](https://huggingface.co/experimentalmachines/LFM2.5-1.2B-Instruct-q8kv-ExecuTorch) | Recommended LFM2.5 1.2B ExecuTorch export for the CPU, 8-bit KV cache, with 2k through 32k windows. The [32-bit build](https://huggingface.co/experimentalmachines/LFM2.5-1.2B-Instruct-ExecuTorch) is also where any NPU files are. |
+| [LFM2.5-2.6B-q8kv-ExecuTorch](https://huggingface.co/experimentalmachines/LFM2.5-2.6B-q8kv-ExecuTorch) | Recommended LFM2.5 2.6B ExecuTorch export for the CPU, 8-bit KV cache, with 2k through 32k windows. The [32-bit build](https://huggingface.co/experimentalmachines/LFM2.5-2.6B-ExecuTorch) is also where any NPU files are. |
+| [LFM2.5-1.2B-Instruct-heretic-q8kv-ExecuTorch](https://huggingface.co/experimentalmachines/LFM2.5-1.2B-Instruct-heretic-q8kv-ExecuTorch) | Experimental 1.2B heretic ExecuTorch export for the CPU, 8-bit KV cache, with 2k through 32k windows. The [32-bit build](https://huggingface.co/experimentalmachines/LFM2.5-1.2B-Instruct-heretic-ExecuTorch) is also where any NPU files are. |
+| [LFM2.5-2.6B-heretic-q8kv-ExecuTorch](https://huggingface.co/experimentalmachines/LFM2.5-2.6B-heretic-q8kv-ExecuTorch) | Experimental 2.6B heretic ExecuTorch export for the CPU, 8-bit KV cache, with 2k through 32k windows. The [32-bit build](https://huggingface.co/experimentalmachines/LFM2.5-2.6B-heretic-ExecuTorch) is also where any NPU files are. |
 
 **Published does not mean quality-approved.** The 2026-09-21 POCO acceptance run of the
 published 1.2B GPTQ 32k artifact found incorrect arithmetic, lost facts after compaction,

@@ -143,7 +143,8 @@ fun DiscoverScreen(
             TopAppBar(
                 title = {
                     Text(
-                        text = state.detail?.model?.name ?: stringResource(R.string.discover),
+                        text = state.detail?.model?.displayName
+                            ?: stringResource(R.string.discover),
                         style = MaterialTheme.typography.titleMedium,
                     )
                 },
@@ -445,6 +446,11 @@ private fun ModelDetail(
                     stringResource(R.string.unsupported_architecture_detail, arch),
                 )
             }
+        }
+
+        // Once for the repository rather than on every card, because it is true of all of them.
+        if (detail.model.hasEightBitCache) {
+            item { Callout(stringResource(R.string.eight_bit_cache_note)) }
         }
 
         // Why a compiled repository offers nothing. Said instead of showing an empty page,

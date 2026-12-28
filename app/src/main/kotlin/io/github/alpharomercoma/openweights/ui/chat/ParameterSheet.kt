@@ -61,6 +61,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.alpharomercoma.openweights.R
 import io.github.alpharomercoma.openweights.core.common.model.AnswerLength
+import io.github.alpharomercoma.openweights.core.common.model.ExecuTorchFileName
 import io.github.alpharomercoma.openweights.core.common.model.ModelLoadParams
 import io.github.alpharomercoma.openweights.core.common.model.OutputModality
 import io.github.alpharomercoma.openweights.core.common.model.ReasoningEffort
@@ -162,7 +163,10 @@ fun ParameterSheet(
                 .padding(bottom = 20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(modelName, style = MaterialTheme.typography.titleMedium)
+            Text(
+                ExecuTorchFileName.displayNameFor(modelName),
+                style = MaterialTheme.typography.titleMedium,
+            )
             // Said "saved for this model only" until settings went global, which made it
             // exactly wrong: changing temperature here changes it everywhere.
             Caption(

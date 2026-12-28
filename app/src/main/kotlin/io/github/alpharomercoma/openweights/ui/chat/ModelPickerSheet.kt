@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.alpharomercoma.openweights.R
+import io.github.alpharomercoma.openweights.core.common.model.ExecuTorchFileName
 import io.github.alpharomercoma.openweights.core.designsystem.component.Caption
 import io.github.alpharomercoma.openweights.core.designsystem.component.Metric
 import io.github.alpharomercoma.openweights.core.designsystem.component.formatBytes
@@ -289,7 +290,10 @@ private fun ModelRow(model: LocalModel, isActive: Boolean, onSelect: () -> Unit)
             Spacer(modifier = Modifier.size(TICK))
         }
         Column(modifier = Modifier.weight(1f)) {
-            Text(model.name, style = MaterialTheme.typography.titleSmall)
+            Text(
+                ExecuTorchFileName.displayNameFor(model.name),
+                style = MaterialTheme.typography.titleSmall,
+            )
             val badge = stringResource(R.string.reads_attachments).takeIf { model.isMultimodal }
             val runtime = stringResource(
                 if (model.isCompiled) R.string.runtime_executorch else R.string.runtime_gguf,

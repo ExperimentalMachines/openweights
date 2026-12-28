@@ -192,6 +192,18 @@ class FitCardTest {
         compose.onNodeWithText("Download").assertIsDisplayed()
     }
 
+    @Test
+    fun `only the file to start with is marked recommended`() {
+        showFit(FitVerdict.COMFORTABLE, recommended = true)
+        compose.onNodeWithText("Recommended").assertIsDisplayed()
+    }
+
+    @Test
+    fun `any other file is not marked`() {
+        showFit(FitVerdict.COMFORTABLE)
+        compose.onNodeWithText("Recommended").assertDoesNotExist()
+    }
+
     @Suppress("LongParameterList")
     private fun showFit(
         verdict: FitVerdict,
@@ -199,6 +211,7 @@ class FitCardTest {
         unsupportedArchitecture: String? = null,
         draftArchitecture: String? = null,
         downloadFraction: Float? = null,
+        recommended: Boolean = false,
         onCancel: () -> Unit = {},
     ) {
         compose.setContent {
@@ -220,6 +233,7 @@ class FitCardTest {
                             fileType = GgufFileType.Q4_K_M,
                             name = "LFM2.5-2.6B",
                         ),
+                        recommended = recommended,
                         unsupportedArchitecture = unsupportedArchitecture,
                         draftArchitecture = draftArchitecture,
                         fit = FitReport(

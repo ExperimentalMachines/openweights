@@ -20,7 +20,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -319,6 +321,12 @@ private const val THOUSAND = 1_000
 @Composable
 private fun FileTitle(inspected: InspectedFile, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
+        // Above the name, because the names in one repository differ only in their last few
+        // characters and this is the card to stop at.
+        if (inspected.recommended) {
+            Badge(text = stringResource(R.string.recommended), emphasis = true)
+            Spacer(modifier = Modifier.height(6.dp))
+        }
         Text(
             text = inspected.file.path.substringAfterLast('/'),
             style = MaterialTheme.typography.titleSmall,
@@ -329,9 +337,6 @@ private fun FileTitle(inspected: InspectedFile, modifier: Modifier = Modifier) {
         // ones, so this is a fact about the download rather than something the user can
         // change afterwards.
         inspected.compiledFor?.let { Caption(stringResource(it)) }
-        // Which file the recommendation was measured on. The other quantisations in the
-        // same repository have no grades behind them (see GRADED).
-        if (inspected.graded) Caption(stringResource(R.string.discover_measured_file))
     }
 }
 

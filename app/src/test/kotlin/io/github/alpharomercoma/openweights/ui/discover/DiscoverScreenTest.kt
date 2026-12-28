@@ -27,6 +27,7 @@ import androidx.compose.ui.test.performTextInput
 import io.github.alpharomercoma.openweights.core.designsystem.theme.OpenWeightsTheme
 import io.github.alpharomercoma.openweights.core.hub.HubModel
 import io.github.alpharomercoma.openweights.core.hub.HubQuery
+import io.github.alpharomercoma.openweights.core.hub.HubRuntime
 import io.github.alpharomercoma.openweights.core.hub.HubSort
 import org.junit.Rule
 import org.junit.Test
@@ -59,6 +60,30 @@ class DiscoverScreenTest {
         compose.onNodeWithText("Hammer2.1-1.5b").assertIsDisplayed()
         compose.onNodeWithText("MadeAgents", substring = true).assertIsDisplayed()
         compose.onNodeWithText("1.5B").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an 8-bit compiled row says so in badges and keeps its whole name`() {
+        val name = "LFM2.5-1.2B-Instruct-heretic"
+        val row = hub("experimentalmachines/$name-q8kv-ExecuTorch", downloads = 12, likes = 0)
+        showDiscover(
+            results = listOf(
+                row.copy(tags = listOf("int8-kv-cache"), runtimes = setOf(HubRuntime.EXECUTORCH)),
+            ),
+        )
+
+        compose.onNodeWithText(name).assertIsDisplayed()
+        compose.onNodeWithText("ExecuTorch").assertIsDisplayed()
+        compose.onNodeWithText("8-bit cache").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a 32-bit compiled row does not claim an 8-bit cache`() {
+        val row = hub("experimentalmachines/LFM2.5-2.6B-ExecuTorch", downloads = 12, likes = 0)
+        showDiscover(results = listOf(row.copy(runtimes = setOf(HubRuntime.EXECUTORCH))))
+
+        compose.onNodeWithText("LFM2.5-2.6B").assertIsDisplayed()
+        compose.onNodeWithText("8-bit cache").assertDoesNotExist()
     }
 
     @Test
@@ -161,16 +186,17 @@ class DiscoverScreenTest {
         onPhoneSizedChange: (Boolean) -> Unit = {},
         onOfficialOnlyChange: (Boolean) -> Unit = {},
         onRecommendedOnlyChange: (Boolean) -> Unit = {},
+        results: List<HubModel> = listOf(
+            hub("MadeAgents/Hammer2.1-1.5b", downloads = 41_206, likes = 118),
+            hub("LiquidAI/LFM2-1.2B-GGUF", downloads = 33_512, likes = 91),
+        ),
     ) {
         compose.setContent {
             OpenWeightsTheme {
                 DiscoverScreen(
                     state = DiscoverUiState(
                         query = query,
-                        results = listOf(
-                            hub("MadeAgents/Hammer2.1-1.5b", downloads = 41_206, likes = 118),
-                            hub("LiquidAI/LFM2-1.2B-GGUF", downloads = 33_512, likes = 91),
-                        ),
+                        results = results,
                         parameterCeilingBillions = 8,
                     ),
                     onQueryChange = onQueryChange,

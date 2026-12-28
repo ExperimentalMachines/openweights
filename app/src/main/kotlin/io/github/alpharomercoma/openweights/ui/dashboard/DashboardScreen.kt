@@ -56,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.alpharomercoma.openweights.R
+import io.github.alpharomercoma.openweights.core.common.model.ExecuTorchFileName
 import io.github.alpharomercoma.openweights.core.data.DailyUsage
 import io.github.alpharomercoma.openweights.core.data.GrowthPoint
 import io.github.alpharomercoma.openweights.core.data.ModelUsage
@@ -423,7 +424,7 @@ private fun ModelBreakdown(models: List<ModelUsage>) {
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     Text(
-                        text = model.modelName,
+                        text = ExecuTorchFileName.displayNameFor(model.modelName),
                         style = MaterialTheme.typography.bodyMedium,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

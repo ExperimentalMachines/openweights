@@ -21,6 +21,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -58,7 +60,9 @@ import java.util.Locale
  * Two lines: what it is called and how big it is on the first, who published it and how
  * many people have taken it on the second. It was three, with a tile of initials down the
  * left, which made a list of five models as tall as a screen and gave every row the shape
- * of a contact card.
+ * of a contact card. A third appears only when there is something to say on it: which runtime
+ * opens the model and what it can do. Beside the name they cut the end off it, which is where a
+ * word like "heretic" is.
  */
 @Composable
 fun ModelRow(
@@ -110,7 +114,8 @@ fun ModelRow(
                 Text(
                     text = model.displayName,
                     style = MaterialTheme.typography.titleSmall,
-                    maxLines = 1,
+                    // Two, for large text: what tells a model from its variant is at the end.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
@@ -118,33 +123,6 @@ fun ModelRow(
                 // asks about a model on a phone, and on its own line it cost a third of the
                 // row's height to answer a question that fits in four characters.
                 model.parameterHint?.let { Badge(text = it, emphasis = true) }
-                // Before the capability badges, because it is not a capability: it says
-                // which runtime will open this, and on a build with both that is the first
-                // thing separating one row from another.
-                if (model.isCompiled) {
-                    Badge(
-                        text = stringResource(R.string.runtime_executorch),
-                        icon = Icons.Rounded.Bolt,
-                    )
-                }
-                if (model.isVision) {
-                    Badge(
-                        text = stringResource(R.string.vision),
-                        icon = Icons.Rounded.Visibility,
-                    )
-                }
-                if (model.isAudio) {
-                    Badge(
-                        text = stringResource(R.string.audio),
-                        icon = Icons.Rounded.GraphicEq,
-                    )
-                }
-                if (model.isGated) {
-                    Badge(
-                        text = stringResource(R.string.gated),
-                        icon = Icons.Rounded.Lock,
-                    )
-                }
             }
 
             Text(
@@ -158,12 +136,35 @@ fun ModelRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+            FactBadges(model)
         }
     }
 }
 
+/** Which runtime opens [model] and what it can do, or nothing at all for a plain GGUF. */
 @Composable
-private fun Badge(text: String, icon: ImageVector? = null, emphasis: Boolean = false) {
+private fun FactBadges(model: HubModel) {
+    // The runtime first, because it is not a capability: on a build with both engines it is
+    // the first thing separating one row from another.
+    val badges = listOfNotNull(
+        (R.string.runtime_executorch to Icons.Rounded.Bolt).takeIf { model.isCompiled },
+        (R.string.eight_bit_cache to Icons.Rounded.Memory).takeIf { model.hasEightBitCache },
+        (R.string.vision to Icons.Rounded.Visibility).takeIf { model.isVision },
+        (R.string.audio to Icons.Rounded.GraphicEq).takeIf { model.isAudio },
+        (R.string.gated to Icons.Rounded.Lock).takeIf { model.isGated },
+    )
+    if (badges.isEmpty()) return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.padding(top = 3.dp),
+    ) {
+        badges.forEach { (label, icon) -> Badge(text = stringResource(label), icon = icon) }
+    }
+}
+
+@Composable
+internal fun Badge(text: String, icon: ImageVector? = null, emphasis: Boolean = false) {
     // The same recipe as a selected chip and an accent button: lime carrying ink, the same
     // in both themes. Emphasis is for the parameter count, which is the number that decides
     // whether a model is worth opening at all.
@@ -203,10 +204,15 @@ private fun Badge(text: String, icon: ImageVector? = null, emphasis: Boolean = f
  *
  * Nearly every quantized repository ends in `-GGUF`, so the suffix carries no information
  * in a list where all of them are GGUF, and it costs the width that would otherwise show
- * the part of the name that differs.
+ * the part of the name that differs. A compiled row wears its runtime and its cache width as
+ * badges, so the endings that repeat them go too.
  */
-private val HubModel.displayName: String
-    get() = name.removeSuffix("-GGUF").removeSuffix("-gguf").ifEmpty { name }
+internal val HubModel.displayName: String
+    get() {
+        val plain = if (isCompiled) name.removeSuffix("-ExecuTorch") else name
+        return (if (hasEightBitCache) plain.removeSuffix("-q8kv") else plain)
+            .removeSuffix("-GGUF").removeSuffix("-gguf").ifEmpty { name }
+    }
 
 private val TILE_SIZE = 36.dp
 

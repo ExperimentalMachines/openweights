@@ -68,6 +68,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import io.github.alpharomercoma.openweights.R
+import io.github.alpharomercoma.openweights.core.common.model.ExecuTorchFileName
 import io.github.alpharomercoma.openweights.core.designsystem.component.Caption
 import io.github.alpharomercoma.openweights.core.designsystem.component.Metric
 import io.github.alpharomercoma.openweights.core.designsystem.component.formatBytes
@@ -363,7 +364,10 @@ private fun ModelRow(model: LocalModel, onUse: () -> Unit, onDelete: () -> Unit)
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(model.name, style = MaterialTheme.typography.titleSmall)
+            Text(
+                ExecuTorchFileName.displayNameFor(model.name),
+                style = MaterialTheme.typography.titleSmall,
+            )
             val badge = stringResource(R.string.reads_attachments).takeIf { model.isMultimodal }
             val runtime = stringResource(
                 if (model.isCompiled) R.string.runtime_executorch else R.string.runtime_gguf,
