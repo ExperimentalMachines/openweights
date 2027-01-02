@@ -2,13 +2,24 @@
 """Summarise ReuseBoundary rows: per run and case, how turn one ended, what the case arm read and
 kept against the reset arm, and whether the replies matched.
 
-Usage: boundary.py <device>/<run>.boundary.jsonl ...
+Usage: boundary.py [--json] <device>/<run>.boundary.jsonl ...
+
+--json prints the same summaries as one JSON document instead of text, for pages that show
+these results: run it from this folder so the source paths stay relative, and it writes the
+same bytes for the same rows (sorted keys, no timestamps).
 """
 import json
 import statistics as st
 import sys
 
 CASES = ["end", "budget", "cancel", "edit"]
+SCHEMA = "reuse-boundary.v1"
+
+# What "read" and "kept" count, by runtime. llama.cpp reports cache positions, so a case arm's
+# read plus kept equals the reset arm's read (28 + 942 = 970 on Llama 3.2 1B). ExecuTorch's
+# Java API has no tokenizer, so the engine estimates the text it fed ahead from a characters
+# per token rate and the two need not add up (28 + 981 against 965 on LFM2.5).
+COUNTS = {"llama.cpp": "runtime positions", "executorch": "engine estimate"}
 
 
 def summary(path):
@@ -52,8 +63,30 @@ def summary(path):
     return out, excluded
 
 
+def as_json(paths):
+    runs = []
+    for path in paths:
+        rows = [json.loads(line) for line in open(path) if line.strip()]
+        cases, excluded = summary(path)
+        runtimes = sorted({r["runtime"] for r in rows})
+        runs.append({
+            "source": path.replace("\\", "/"),
+            "runtime": runtimes,
+            "model": sorted({r["model"] for r in rows}),
+            # One label per run; a file mixing runtimes gets none rather than a wrong one.
+            "counts": COUNTS.get(runtimes[0]) if len(runtimes) == 1 else None,
+            "pairs_left_out": excluded,
+            "cases": cases,
+        })
+    return {"schema": SCHEMA, "counts_meaning": COUNTS, "runs": runs}
+
+
 if __name__ == "__main__":
-    for path in sys.argv[1:]:
+    args = sys.argv[1:]
+    if args and args[0] == "--json":
+        print(json.dumps(as_json(args[1:]), indent=2, sort_keys=True, ensure_ascii=False))
+        sys.exit(0)
+    for path in args:
         print(f"== {path}")
         rows_out, excluded = summary(path)
         print(f"  pairs left out (turn one not as its case, or written again differently): {excluded}")
